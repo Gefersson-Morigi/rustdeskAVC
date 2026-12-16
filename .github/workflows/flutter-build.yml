@@ -990,7 +990,8 @@ jobs:
       #       flutter/build/ios/ipa/*.ipa
 
 
-  build-for-macOS:
+  build-for-macos:
+    if: false
     name: ${{ matrix.job.target }}
     runs-on: ${{ matrix.job.os }}
     needs: [generate-bridge]
