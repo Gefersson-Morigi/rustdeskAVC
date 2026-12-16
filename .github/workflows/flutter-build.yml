@@ -204,7 +204,7 @@ jobs:
           - {
               target: aarch64-pc-windows-msvc,
               os: windows-11-arm,
-              arch: aarch64#,
+              arch: aarch64,
               flutter-arch: arm64,
               vcpkg-triplet: arm64-windows-static,
               # vram is x86/x64-only (NVENC needs CUDA, Intel MediaSDK needs __rdtsc);
