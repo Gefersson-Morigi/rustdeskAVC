@@ -388,6 +388,13 @@ jobs:
         run: echo "SODIUM_LIB_DIR=$VCPKG_ROOT/installed/${{ matrix.job.vcpkg-triplet }}/lib" >> "$GITHUB_ENV"
 
       - name: Build rustdesk
+        env:
+          RENDEZVOUS_SERVER: "remoto.autoviacao.com"
+          RS_PUB_KEY: "f8jFiX1dZSGSk2714hSKUE7UvkQlmX1zGJcoiaAlARg="
+          HIDE_NETWORK_SETTINGS: "Y"
+          HIDE_SECURITY_SETTINGS: "Y"
+          HIDE_GENERAL_SETTINGS: "Y"
+          VIEW_STYLE: "adaptive"
         run: |
           # Windows: build RustDesk
           # --hwcodec is shared by all Windows targets; per-target extras (e.g. --vram) come from the matrix
