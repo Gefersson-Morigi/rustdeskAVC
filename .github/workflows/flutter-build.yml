@@ -398,6 +398,26 @@ jobs:
         run: |
           # Windows: build RustDesk
           # --hwcodec is shared by all Windows targets; per-target extras (e.g. --vram) come from the matrix
+          $cfg = ".\libs\hbb_common\src\config.rs"
+          if (-not (Test-Path $cfg)) { throw "Arquivo nao encontrado: $cfg" }
+          $path = (Resolve-Path $cfg).Path
+          $txt = [System.IO.File]::ReadAllText($path)
+          $rxServer = [regex]'pub\s+const\s+RENDEZVOUS_SERVERS\s*:\s*&\[&str\]\s*=\s*&\[[\s\S]*?\];'
+          $rxKey = [regex]'pub\s+const\s+RS_PUB_KEY\s*:\s*&str\s*=\s*"[^"]*";'
+          if (-not $rxServer.IsMatch($txt)) {
+          Select-String -Path $cfg -Pattern "RENDEZVOUS|rs-ny" | Out-Host
+          throw "Nao encontrou RENDEZVOUS_SERVERS em $cfg"
+          }
+          if (-not $rxKey.IsMatch($txt)) {
+          Select-String -Path $cfg -Pattern "RS_PUB_KEY|PUB_KEY" | Out-Host
+          throw "Nao encontrou RS_PUB_KEY em $cfg"
+          }
+          $txt = $rxServer.Replace($txt, 'pub const RENDEZVOUS_SERVERS: &[&str] = &["remoto.autoviacao.com"];')
+          $txt = $rxKey.Replace($txt, 'pub const RS_PUB_KEY: &str = "f8jFiX1dZSGSk2714hSKUE7UvkQlmX1zGJcoiaAlARg=";')
+          [System.IO.File]::WriteAllText($path, $txt, (New-Object System.Text.UTF8Encoding($false)))
+          Write-Host "=== Conferencia do config.rs ==="
+          Select-String -Path $cfg -Pattern "RENDEZVOUS_SERVERS|RS_PUB_KEY|rs-ny" | Out-Host
+
           python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec ${{ matrix.job.build-args }}
           mv ./flutter/build/windows/${{ matrix.job.flutter-arch }}/runner/Release ./rustdesk
 
